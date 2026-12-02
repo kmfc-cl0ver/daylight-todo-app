@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f4">
+  <title>Daylight — your to-do list</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --page: #f7f7f4;
+      --surface: #fff;
+      --surface-soft: #f3f3ef;
+      --ink: #22241f;
+      --muted: #81847b;
+      --line: #e9e9e3;
+      --accent: #58765b;
+      --accent-strong: #3e6042;
+      --accent-soft: #e9f0e7;
+      --danger: #b5534d;
+      --shadow: 0 18px 48px rgb(34 36 31 / 6%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --page: #171916;
+        --surface: #20231f;
+        --surface-soft: #292c27;
+        --ink: #eff0e9;
+        --muted: #a0a397;
+        --line: #343831;
+        --accent: #9cbe99;
+        --accent-strong: #b3d2af;
+        --accent-soft: #303e30;
+        --danger: #e08b82;
+        --shadow: 0 18px 48px rgb(0 0 0 / 20%);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      padding: 72px 22px 48px;
+      background:
+        radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--accent-soft) 64%, transparent), transparent 430px),
+        var(--page);
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+
+    .app {
+      width: min(100%, 480px);
+      margin: 0 auto;
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 30px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -.025em;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 28px;
+      height: 28px;
+      place-items: center;
+      border-radius: 9px;
+      background: var(--accent);
+      color: var(--surface);
+    }
+
+    .today {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .heading { margin-bottom: 25px; }
+    .eyebrow {
+      margin: 0 0 7px;
+      color: var(--accent-strong);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(29px, 7vw, 36px);
+      font-weight: 650;
+      letter-spacing: -.055em;
+      line-height: 1.16;
+    }
+
+    .subtitle {
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .progress-card {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 20px;
+      padding: 17px 19px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .progress-icon {
+      display: grid;
+      flex: 0 0 38px;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+    }
+
+    .progress-copy { flex: 1; min-width: 0; }
+    .progress-label {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .progress-detail {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .progress-count {
+      color: var(--muted);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .progress-count strong { color: var(--ink); font-size: 14px; }
+
+    .progress-track {
+      height: 4px;
+      margin-top: 9px;
+      overflow: hidden;
+      border-radius: 9px;
+      background: var(--surface-soft);
+    }
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--accent);
+      transition: width 420ms cubic-bezier(.2,.8,.2,1);
+    }
+
+    .composer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 21px;
+      padding: 7px 7px 7px 15px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: 0 5px 18px rgb(34 36 31 / 3%);
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+    }
+    .composer:focus-within {
+      border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+    }
+    .composer-icon { flex: 0 0 auto; color: var(--muted); }
+    .composer input {
+      width: 100%;
+      min-width: 0;
+      padding: 8px 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 14px;
+    }
+    .composer input::placeholder { color: var(--muted); opacity: .8; }
+    .add-button {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 13px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 650;
+      transition: background 160ms ease, transform 160ms ease;
+    }
+    @media (prefers-color-scheme: dark) {
+      .add-button { color: #1d281d; }
+    }
+    .add-button:hover { background: var(--accent-strong); }
+    .add-button:active { transform: scale(.97); }
+
+    .list-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 2px 9px;
+    }
+    .list-heading h2 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -.01em;
+    }
+    .list-heading span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .task-list {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      list-style: none;
+    }
+    .task-row {
+      display: flex;
+      min-height: 63px;
+      align-items: center;
+      gap: 13px;
+      padding: 13px 15px;
+      animation: arrive 230ms ease both;
+    }
+    .task-row + .task-row { border-top: 1px solid var(--line); }
+    @keyframes arrive {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .check-wrap {
+      position: relative;
+      display: grid;
+      flex: 0 0 21px;
+      width: 21px;
+      height: 21px;
+      place-items: center;
+    }
+    .task-check {
+      position: absolute;
+      inset: 0;
+      width: 21px;
+      height: 21px;
+      margin: 0;
+      appearance: none;
+      border: 1.5px solid #c9ccc3;
+      border-radius: 7px;
+      background: var(--surface);
+      cursor: pointer;
+      transition: background 200ms ease, border-color 200ms ease, transform 200ms cubic-bezier(.2,.8,.2,1);
+    }
+    .task-check:hover { border-color: var(--accent); }
+    .task-check:checked {
+      transform: scale(1.05);
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+    .task-check:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--accent) 38%, transparent);
+      outline-offset: 3px;
+    }
+    .checkmark {
+      z-index: 1;
+      width: 12px;
+      height: 12px;
+      color: white;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(.5) rotate(-12deg);
+      transition: opacity 150ms ease, transform 220ms cubic-bezier(.2,.8,.2,1);
+    }
+    .task-check:checked + .checkmark {
+      opacity: 1;
+      transform: scale(1) rotate(0);
+    }
+    .task-text {
+      flex: 1;
+      min-width: 0;
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+      transition: color 180ms ease;
+    }
+    .task-row.completed .task-text {
+      color: var(--muted);
+      text-decoration: line-through;
+      text-decoration-color: color-mix(in srgb, var(--muted) 65%, transparent);
+    }
+    .task-tag {
+      flex: 0 0 auto;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 650;
+      letter-spacing: .025em;
+    }
+    .delete-button {
+      display: grid;
+      flex: 0 0 30px;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      opacity: .55;
+      transition: background 160ms ease, color 160ms ease, opacity 160ms ease;
+    }
+    .task-row:hover .delete-button, .delete-button:focus-visible { opacity: 1; }
+    .delete-button:hover { background: color-mix(in srgb, var(--danger) 11%, transparent); color: var(--danger); }
+
+    .empty-state {
+      display: none;
+      padding: 39px 20px 42px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .empty-state.visible { display: block; }
+    .empty-state-icon {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 13px;
+      place-items: center;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+    }
+    .empty-state strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--ink);
+      font-size: 14px;
+    }
+    .empty-state p { margin: 0; font-size: 13px; }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 13px 2px 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .clear-button {
+      padding: 4px 0;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+      transition: color 160ms ease;
+    }
+    .clear-button:hover:not(:disabled) { color: var(--danger); }
+    .clear-button:disabled { cursor: default; opacity: .45; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 39px 17px 32px; }
+      .topline { margin-bottom: 26px; }
+      .task-row { gap: 11px; padding-right: 11px; padding-left: 13px; }
+      .task-tag { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topline">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="m3.3 8.2 3 3 6.4-6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        daylight
+      </div>
+      <time class="today" id="today"></time>
+    </header>
+
+    <section class="heading" aria-labelledby="page-title">
+      <p class="eyebrow">A little more focus</p>
+      <h1 id="page-title">Make today count.</h1>
+      <p class="subtitle">A clear list makes room for your best work.</p>
+    </section>
+
+    <section class="progress-card" aria-label="Task progress">
+      <div class="progress-icon" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 20 20" fill="none">
+          <path d="M5 10.3 8.2 13.5 15.3 6.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="progress-copy">
+        <p class="progress-label" id="progress-label">A fresh start</p>
+        <p class="progress-detail" id="progress-detail">One thing at a time.</p>
+        <div class="progress-track" role="progressbar" aria-label="Tasks completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+      <div class="progress-count"><strong id="completed-count">0</strong> / <span id="total-count">0</span></div>
+    </section>
+
+    <form class="composer" id="task-form">
+      <svg class="composer-icon" width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <label class="sr-only" for="task-input">Add a task</label>
+      <input id="task-input" name="task" type="text" maxlength="160" placeholder="Add a task to your list..." autocomplete="off">
+      <button class="add-button" type="submit">Add task</button>
+    </form>
+
+    <section aria-labelledby="list-title">
+      <div class="list-heading">
+        <h2 id="list-title">Your tasks</h2>
+        <span id="remaining-label" aria-live="polite"></span>
+      </div>
+      <ul class="task-list" id="task-list" aria-label="Tasks"></ul>
+      <div class="empty-state" id="empty-state">
+        <div class="empty-state-icon" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 20 20" fill="none">
+            <path d="m4.5 10.2 3.2 3.2 7.8-7.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <strong>All clear for now</strong>
+        <p>Add a task above and take it one step at a time.</p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span id="task-summary">Your list is saved on this device</span>
+      <button class="clear-button" id="clear-completed" type="button" disabled>Clear completed</button>
+    </footer>
+    <p class="sr-only" id="announcer" aria-live="polite"></p>
+  </main>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "daylight-tasks-v1";
+      const examples = [
+        { id: "sample-1", text: "Plan the week and choose your top priorities", completed: false, tag: "PLANNING" },
+        { id: "sample-2", text: "Take a proper lunch break away from the screen", completed: false, tag: "WELLBEING" },
+        { id: "sample-3", text: "Send the project update to the team", completed: false, tag: "WORK" }
+      ];
+      const list = document.querySelector("#task-list");
+      const form = document.querySelector("#task-form");
+      const input = document.querySelector("#task-input");
+      const emptyState = document.querySelector("#empty-state");
+      const clearButton = document.querySelector("#clear-completed");
+      let tasks = loadTasks();
+
+      function loadTasks() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved === null) return examples.map(task => ({ ...task }));
+          const parsed = JSON.parse(saved);
+          if (!Array.isArray(parsed)) return examples.map(task => ({ ...task }));
+          return parsed.filter(task =>
+            task && typeof task.id === "string" &&
+            typeof task.text === "string" &&
+            typeof task.completed === "boolean"
+          ).map(task => ({
+            id: task.id,
+            text: task.text.slice(0, 160),
+            completed: task.completed,
+            tag: typeof task.tag === "string" ? task.tag : ""
+          }));
+        } catch {
+          return examples.map(task => ({ ...task }));
+        }
+      }
+
+      function persist() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+        } catch {
+          document.querySelector("#task-summary").textContent = "Could not save changes in this browser";
+        }
+      }
+
+      function render() {
+        const completed = tasks.filter(task => task.completed).length;
+        const remaining = tasks.length - completed;
+        const percentage = tasks.length ? Math.round(completed / tasks.length * 100) : 0;
+        list.replaceChildren();
+
+        tasks.forEach(task => {
+          const row = document.createElement("li");
+          row.className = `task-row${task.completed ? " completed" : ""}`;
+
+          const checkWrap = document.createElement("span");
+          checkWrap.className = "check-wrap";
+          const checkbox = document.createElement("input");
+          checkbox.className = "task-check";
+          checkbox.type = "checkbox";
+          checkbox.checked = task.completed;
+          checkbox.setAttribute("aria-label", `${task.completed ? "Mark incomplete" : "Complete"}: ${task.text}`);
+          checkbox.addEventListener("change", () => {
+            task.completed = checkbox.checked;
+            persist();
+            render();
+            document.querySelector("#announcer").textContent = task.completed ? "Task completed" : "Task marked incomplete";
+          });
+          const checkmark = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          checkmark.setAttribute("viewBox", "0 0 16 16");
+          checkmark.setAttribute("fill", "none");
+          checkmark.setAttribute("aria-hidden", "true");
+          checkmark.classList.add("checkmark");
+          checkmark.innerHTML = '<path d="m3.5 8.1 2.8 2.8 6.2-6.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+          checkWrap.append(checkbox, checkmark);
+
+          const text = document.createElement("span");
+          text.className = "task-text";
+          text.textContent = task.text;
+
+          row.append(checkWrap, text);
+          if (task.tag) {
+            const tag = document.createElement("span");
+            tag.className = "task-tag";
+            tag.textContent = task.tag;
+            row.append(tag);
+          }
+
+          const remove = document.createElement("button");
+          remove.className = "delete-button";
+          remove.type = "button";
+          remove.setAttribute("aria-label", `Delete: ${task.text}`);
+          remove.innerHTML = '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 6.5h9m-7.5 0 .5 9h5l.5-9m-5.5 0V4.8h4V6.5m-4.1 2.2v4.6m2.1-4.6v4.6m2.1-4.6v4.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+          remove.addEventListener("click", () => {
+            tasks = tasks.filter(item => item.id !== task.id);
+            persist();
+            render();
+            document.querySelector("#announcer").textContent = "Task deleted";
+          });
+          row.append(remove);
+          list.append(row);
+        });
+
+        document.querySelector("#completed-count").textContent = completed;
+        document.querySelector("#total-count").textContent = tasks.length;
+        document.querySelector("#progress-fill").style.width = `${percentage}%`;
+        document.querySelector("#progress-track").setAttribute("aria-valuenow", percentage);
+        document.querySelector("#progress-label").textContent = tasks.length === 0
+          ? "A fresh start"
+          : remaining === 0 ? "Beautifully done" : "Keep your momentum";
+        document.querySelector("#progress-detail").textContent = tasks.length === 0
+          ? "One thing at a time."
+          : remaining === 0 ? "You made space for what matters." : `${remaining} ${remaining === 1 ? "task" : "tasks"} left to go.`;
+        document.querySelector("#remaining-label").textContent = `${remaining} ${remaining === 1 ? "left" : "left"}`;
+        document.querySelector("#task-summary").textContent = tasks.length
+          ? `${tasks.length} ${tasks.length === 1 ? "task" : "tasks"} · saved on this device`
+          : "Your list is saved on this device";
+        clearButton.disabled = completed === 0;
+        emptyState.classList.toggle("visible", tasks.length === 0);
+      }
+
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        const text = input.value.trim();
+        if (!text) {
+          input.focus();
+          return;
+        }
+        tasks.unshift({
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          text: text.slice(0, 160),
+          completed: false,
+          tag: ""
+        });
+        persist();
+        render();
+        input.value = "";
+        input.focus();
+        document.querySelector("#announcer").textContent = "Task added";
+      });
+
+      clearButton.addEventListener("click", () => {
+        tasks = tasks.filter(task => !task.completed);
+        persist();
+        render();
+        document.querySelector("#announcer").textContent = "Completed tasks cleared";
+      });
+
+      document.querySelector("#today").textContent = new Intl.DateTimeFormat(undefined, {
+        weekday: "short", month: "short", day: "numeric"
+      }).format(new Date());
+      render();
+    })();
+  </script>
+</body>
+</html>
